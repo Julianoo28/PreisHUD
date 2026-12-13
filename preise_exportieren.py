@@ -37,6 +37,14 @@ def export(source, target):
                     raise ValueError()
             except ValueError:
                 raise ValueError(f"{title}: Itemdaten erneut mit /preishud kopieren erfassen.") from None
+            lore = item["lore"]
+            if lore and re.fullmatch(r"(?=.*[a-zA-Z])(?=.*[0-9])[a-zA-Z0-9]{16}", lore[-1]):
+                lore.pop()
+            for line in lore:
+                if "{{" in line:
+                    rule = re.fullmatch(r"[^{]*\{\{(?:text|zahl|([0-9]{1,15})-([0-9]{1,15}))\}\}[^{}]*",line)
+                    if not rule or (rule[1] and int(rule[1]) > int(rule[2])):
+                        raise ValueError(f"{title}: Variantenregel prüfen.")
             key = (item["id"], item["name"], tuple(item["lore"]))
             if key in seen:
                 raise ValueError(f"Gleiche Itemdaten bei „{seen[key]}“ und „{title}“. Bitte Zuordnung prüfen.")
